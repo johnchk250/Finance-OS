@@ -4,6 +4,7 @@
       if (!view) return;
       const search = (q("globalSearch")?.value || "").trim();
       q("clearSearch")?.classList.toggle("show", Boolean(search));
+      q("globalSearch")?.closest(".search-wrap")?.classList.toggle("has-search", Boolean(search));
       if (search) {
         view.innerHTML = globalSearchView(search);
         wrapBareTables();

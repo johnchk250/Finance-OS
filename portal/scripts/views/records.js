@@ -403,7 +403,7 @@
 
         <!-- Liquid Accounts -->
         <div class="panel" style="margin-bottom:16px;">
-          <div class="panel-head"><h2>Liquid accounts</h2><button data-open="settings">Manage accounts</button></div>
+          <div class="panel-head"><h2>Liquid accounts</h2><button type="button" data-drill='{"view":"settings","settingsSection":"lists"}'>Manage accounts</button></div>
           <div class="panel-body" style="padding:0;">
             ${filteredAccounts.length ? `
               <table class="data-table">
@@ -552,10 +552,45 @@
 
       const currentSort = state?.settings?.transactionSort || "desc";
 
+      const activeChips = [];
+      if (currentPeriod && currentPeriod !== "current" && currentPeriod !== activeAy) {
+        activeChips.push({
+          key: "period",
+          label: currentPeriod === "all" ? "Period: All Years" : `Period: AY ${currentPeriod}`
+        });
+      }
+      if (currentTypeFilter) {
+        const typeNames = { income: "Income", expense: "Expense", transfer: "Transfer" };
+        activeChips.push({ key: "type", label: `Type: ${typeNames[currentTypeFilter] || currentTypeFilter}` });
+      }
+      if (filterIsValid && currentFilter) {
+        activeChips.push({ key: "category", label: `Category: ${currentFilter}` });
+      }
+      const activeStripHtml = activeChips.length ? `
+        <div class="active-filters-strip" role="region" aria-label="Active filters">
+          <span class="active-filters-label">Filtered by</span>
+          ${activeChips.map(c => `<button type="button" class="active-filter-chip" data-clear-txfilter="${c.key}" title="Remove ${escapeHtml(c.label)} filter"><span>${escapeHtml(c.label)}</span><span class="chip-x" aria-hidden="true">×</span></button>`).join("")}
+          <button type="button" id="clearAllTxFiltersBtn" class="clear-filters-btn">Reset all</button>
+        </div>` : "";
+
+      const typePresets = [
+        { value: "", label: "All" },
+        { value: "expense", label: "Expense" },
+        { value: "income", label: "Income" },
+        { value: "transfer", label: "Transfer" }
+      ];
+
       return `
         <div class="filter-bar">
           <div class="filter-bar-left">
             <span class="filter-count"><strong>${totalCount}</strong> ${totalCount === 1 ? "record" : "records"}</span>
+            <div class="quick-filter-pills" role="group" aria-label="Quick type filter">
+              ${typePresets.map(p => `<button type="button" class="qf-pill ${currentTypeFilter === p.value ? "active" : ""}" data-quick-txtype="${p.value}" aria-pressed="${currentTypeFilter === p.value ? "true" : "false"}">${p.label}</button>`).join("")}
+            </div>
+            <div class="quick-filter-pills quick-period-pills" role="group" aria-label="Quick period filter">
+              <button type="button" class="qf-pill ${currentPeriod === "current" || currentPeriod === activeAy ? "active" : ""}" data-quick-txperiod="current" aria-pressed="${currentPeriod === "current" || currentPeriod === activeAy ? "true" : "false"}">AY ${escapeHtml(activeAy)}</button>
+              <button type="button" class="qf-pill ${currentPeriod === "all" ? "active" : ""}" data-quick-txperiod="all" aria-pressed="${currentPeriod === "all" ? "true" : "false"}">All Years</button>
+            </div>
           </div>
           <div class="filter-bar-controls">
             <div class="filter-field">
@@ -597,6 +632,7 @@
             </div>
           </div>
         </div>
+        ${activeStripHtml}
       `;
     }
 

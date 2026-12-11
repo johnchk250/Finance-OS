@@ -1994,3 +1994,882 @@ button.danger-solid:hover {
   font-size: 12px;
   font-weight: 600;
 }
+
+
+/* ── UI & NAVIGATION UPGRADES: COMMAND PALETTE, SHORTCUTS, BACK, DRILL-DOWNS, COMPACT SIDEBAR, FILTERS & MOBILE ── */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Header Back Button & Page Heading Flex */
+.workspace-shell .page-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.nav-back-btn {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  padding: 0 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px !important;
+  border: 1px solid var(--border) !important;
+  background: var(--surface-soft) !important;
+  color: var(--text) !important;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.14s ease;
+}
+
+.nav-back-btn[hidden] {
+  display: none !important;
+}
+
+.nav-back-btn:hover {
+  background: var(--green-pale) !important;
+  border-color: var(--green-light) !important;
+  color: var(--green) !important;
+  transform: translateX(-1px);
+}
+
+/* Search Bar Ctrl+K Trigger Pill */
+.workspace-shell .search-wrap .search {
+  padding-right: 64px;
+}
+
+.workspace-shell .search-wrap.has-search .search {
+  padding-right: 34px;
+}
+
+.cmd-trigger-kbd {
+  position: absolute;
+  right: 7px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 2px 6px !important;
+  min-height: 22px !important;
+  border-radius: 5px !important;
+  border: 1px solid var(--border-strong) !important;
+  background: var(--surface) !important;
+  color: var(--muted) !important;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 10.5px !important;
+  font-weight: 650 !important;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+}
+
+.cmd-trigger-kbd:hover {
+  border-color: var(--green) !important;
+  color: var(--green) !important;
+  background: var(--green-pale) !important;
+}
+
+.search-wrap.has-search .cmd-trigger-kbd {
+  display: none;
+}
+
+.kbd-trigger {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  vertical-align: baseline;
+}
+
+.kbd-trigger:hover kbd {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* Collapsible Compact Desktop Sidebar */
+.workspace-shell .brand {
+  position: relative;
+}
+
+.brand-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sidebar-toggle-btn {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--workspace-sidebar-muted);
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.sidebar-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+@media (min-width: 981px) {
+  .workspace-shell .sidebar {
+    transition: width 0.18s ease;
+  }
+
+  [data-sidebar="compact"] {
+    --sidebar-w: 72px;
+  }
+
+  [data-sidebar="compact"] .workspace-shell .brand {
+    flex-direction: column;
+    justify-content: center;
+    padding: 14px 8px 12px;
+    gap: 8px;
+  }
+
+  [data-sidebar="compact"] .brand-copy,
+  [data-sidebar="compact"] .nav-group-label,
+  [data-sidebar="compact"] .workspace-shell .nav .nav-label,
+  [data-sidebar="compact"] .workspace-shell .nav .nav-count,
+  [data-sidebar="compact"] .sidebar-footer .workspace-label,
+  [data-sidebar="compact"] #sidebarFooterNote,
+  [data-sidebar="compact"] #nativeSyncLabel,
+  [data-sidebar="compact"] #nativeSafetyBtn {
+    display: none !important;
+  }
+
+  [data-sidebar="compact"] .workspace-shell .nav {
+    padding: 10px 8px 14px;
+  }
+
+  [data-sidebar="compact"] .nav-group + .nav-group {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  [data-sidebar="compact"] .workspace-shell .nav button {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    padding: 9px 0;
+  }
+
+  [data-sidebar="compact"] .sidebar-footer {
+    margin: 0 8px 12px;
+    padding: 10px 0 2px;
+  }
+
+  [data-sidebar="compact"] .native-sync-panel {
+    justify-content: center;
+    margin-bottom: 0;
+  }
+
+  [data-sidebar="compact"] .sync-pill {
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 980px) {
+  .sidebar-toggle-btn {
+    display: none;
+  }
+  .cmd-trigger-kbd {
+    display: none;
+  }
+  .workspace-shell .search-wrap .search {
+    padding-right: 34px;
+  }
+}
+
+/* Floating Command Palette Dialog (Ctrl+K) */
+.cmd-palette {
+  width: min(620px, calc(100vw - 24px));
+  max-height: min(82dvh, 600px);
+  margin: min(11vh, 88px) auto auto;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 15px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--workspace-elevated-shadow);
+  overflow: hidden;
+}
+
+.cmd-palette:not([open]) {
+  display: none;
+}
+
+.cmd-palette::backdrop {
+  background: rgba(8, 18, 14, 0.52);
+  backdrop-filter: blur(3px);
+}
+
+.cmd-palette-card {
+  display: flex;
+  flex-direction: column;
+  max-height: min(82dvh, 600px);
+}
+
+.cmd-palette-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.cmd-palette-search-icon {
+  color: var(--green);
+  font-size: 18px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.cmd-palette-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 500;
+  padding: 4px 0 !important;
+}
+
+.cmd-palette-input::placeholder {
+  color: var(--muted);
+  opacity: 0.85;
+}
+
+.cmd-palette-esc {
+  min-width: auto !important;
+  min-height: 26px !important;
+  padding: 2px 8px !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 6px !important;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 11px !important;
+  color: var(--muted) !important;
+}
+
+.cmd-palette-list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cmd-palette-group-label {
+  padding: 8px 10px 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cmd-palette-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 11px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.1s ease, border-color 0.1s ease;
+}
+
+.cmd-palette-item:hover:not(:disabled),
+.cmd-palette-item.active:not(:disabled) {
+  background: var(--green-pale);
+  border-color: color-mix(in srgb, var(--green) 24%, transparent);
+}
+
+.cmd-palette-item.is-quicktx {
+  background: color-mix(in srgb, var(--green-pale) 60%, var(--surface));
+  border-color: color-mix(in srgb, var(--green) 35%, transparent);
+}
+
+.cmd-palette-item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.cmd-item-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  color: var(--green);
+  flex-shrink: 0;
+}
+
+.cmd-palette-item.active .cmd-item-icon {
+  background: var(--green);
+  border-color: var(--green);
+  color: var(--workspace-on-green);
+}
+
+.cmd-item-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.cmd-item-title {
+  font-size: 13.5px;
+  font-weight: 630;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cmd-item-sub {
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cmd-item-kbd {
+  flex-shrink: 0;
+  padding: 2px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.cmd-item-badge {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+}
+
+.cmd-item-badge.positive {
+  background: var(--green-pale);
+  color: var(--green);
+  border-color: transparent;
+}
+
+.cmd-item-badge.negative {
+  background: var(--red-pale);
+  color: var(--red);
+  border-color: transparent;
+}
+
+.cmd-item-current {
+  flex-shrink: 0;
+  font-size: 10.5px;
+  font-weight: 650;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+.cmd-palette-empty {
+  padding: 26px 16px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.cmd-palette-footer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 9px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.cmd-palette-footer kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  margin-right: 3px;
+  border-radius: 4px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 10px;
+}
+
+.cmd-palette-footer-right {
+  margin-left: auto;
+}
+
+/* Keyboard Shortcuts Guide Modal (?) */
+.shortcuts-modal {
+  width: min(640px, calc(100vw - 28px));
+}
+
+.shortcuts-body {
+  max-height: min(68dvh, 520px);
+  overflow-y: auto;
+}
+
+.shortcuts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.shortcuts-group h3 {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 8px;
+}
+
+.shortcuts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.shortcut-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.shortcut-keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.shortcut-keys kbd {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 650;
+}
+
+@media (max-width: 620px) {
+  .shortcuts-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Cross-Module Interactive Drill-Downs */
+.drill-arrow {
+  display: inline-block;
+  font-size: 11px;
+  color: var(--muted);
+  opacity: 0.55;
+  margin-left: 3px;
+  transition: transform 0.14s ease, opacity 0.14s ease, color 0.14s ease;
+}
+
+.drill-kpi {
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.drill-kpi:hover,
+.drill-kpi:focus-visible {
+  border-color: var(--green-light);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 26px rgba(23, 107, 82, 0.09);
+  outline: none;
+}
+
+.drill-kpi:focus-visible,
+.drill-row:focus-visible,
+.drill-row-card:focus-visible,
+.drill-card:focus-visible {
+  box-shadow: 0 0 0 3px var(--workspace-focus);
+  outline: none;
+}
+
+.drill-kpi:hover .drill-arrow,
+.drill-kpi:focus-visible .drill-arrow,
+.drill-row:hover .drill-arrow,
+.drill-row:focus-visible .drill-arrow,
+.drill-row-card:hover .drill-arrow,
+.drill-row-card:focus-visible .drill-arrow,
+.drill-card:hover .drill-arrow,
+.drill-card:focus-visible .drill-arrow {
+  opacity: 1;
+  color: var(--green);
+  transform: translate(2px, -2px);
+}
+
+.bar-row.drill-row {
+  width: 100%;
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 6px 8px;
+  margin: 0 -8px;
+  border-radius: 8px;
+  text-align: left;
+  cursor: pointer;
+  font-weight: inherit;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.bar-row.drill-row:hover {
+  background: color-mix(in srgb, var(--green-pale) 42%, var(--surface));
+  border-color: color-mix(in srgb, var(--green) 18%, transparent);
+}
+
+.drill-row-card {
+  cursor: pointer;
+  border-radius: 8px;
+  margin: 0 -8px;
+  padding-inline: 8px !important;
+  transition: background-color 0.14s ease;
+}
+
+.drill-row-card:hover {
+  background: color-mix(in srgb, var(--green-pale) 35%, var(--surface));
+}
+
+.drill-card {
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.drill-card:hover {
+  border-color: var(--green-light) !important;
+  transform: translateY(-1px);
+}
+
+/* Quick Preset Pills & Active Filter Chips Strip */
+.quick-filter-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.qf-pill {
+  min-height: 26px !important;
+  padding: 3px 9px !important;
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  color: var(--muted) !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.qf-pill:hover {
+  color: var(--text) !important;
+  background: var(--surface-soft) !important;
+}
+
+.qf-pill.active {
+  background: var(--green) !important;
+  color: var(--workspace-on-green) !important;
+}
+
+.active-filters-strip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--green-pale) 38%, var(--surface));
+}
+
+.active-filters-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.active-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px !important;
+  padding: 3px 9px !important;
+  border-radius: 999px !important;
+  border: 1px solid color-mix(in srgb, var(--green) 28%, transparent) !important;
+  background: var(--surface) !important;
+  color: var(--green) !important;
+  font-size: 11.5px !important;
+  font-weight: 620 !important;
+  cursor: pointer;
+}
+
+.active-filter-chip:hover {
+  background: var(--red-pale) !important;
+  border-color: color-mix(in srgb, var(--red) 35%, transparent) !important;
+  color: var(--red) !important;
+}
+
+.active-filter-chip .chip-x {
+  font-size: 13px;
+  line-height: 1;
+  font-weight: 700;
+}
+
+.clear-filters-btn {
+  margin-left: auto;
+  min-height: 26px !important;
+  padding: 3px 10px !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--border-strong) !important;
+  background: var(--surface) !important;
+  color: var(--muted) !important;
+  font-size: 11.5px !important;
+  font-weight: 620 !important;
+}
+
+.clear-filters-btn:hover {
+  border-color: var(--red) !important;
+  color: var(--red) !important;
+  background: var(--red-pale) !important;
+}
+
+/* Sticky Ledger Table Headers */
+.workspace-shell .table-scroll {
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.workspace-shell table.data-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface-soft);
+  box-shadow: inset 0 -1px 0 var(--border);
+}
+
+.workspace-shell .row-menu button:focus-visible {
+  background: var(--green-pale);
+  color: var(--green);
+  outline: none;
+}
+
+/* Settings Section Jump Pills */
+.settings-nav-pills {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+}
+
+/* Grouped Mobile All-Modules Dialog */
+.module-menu-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.module-menu-cmd-btn {
+  min-height: 32px !important;
+  padding: 4px 10px !important;
+  font-size: 12px !important;
+}
+
+.module-menu-grid {
+  display: flex !important;
+  flex-direction: column;
+  gap: 14px !important;
+}
+
+.module-menu-group-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 6px;
+  padding: 0 4px;
+}
+
+.module-menu-group-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.module-tile {
+  display: grid !important;
+  grid-template-columns: 34px minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-height: 54px !important;
+  padding: 9px 11px !important;
+  border-radius: 11px !important;
+  border: 1px solid var(--border) !important;
+  background: var(--surface-soft) !important;
+  color: var(--text) !important;
+  text-align: left !important;
+  cursor: pointer;
+}
+
+.module-tile:hover {
+  border-color: var(--green-light) !important;
+  background: var(--surface) !important;
+}
+
+.module-tile.active {
+  border-color: var(--green) !important;
+  background: var(--green-pale) !important;
+  color: var(--green) !important;
+}
+
+.module-tile-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--green);
+}
+
+.module-tile.active .module-tile-icon {
+  background: var(--green);
+  border-color: var(--green);
+  color: var(--workspace-on-green);
+}
+
+.module-tile-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+
+.module-tile-copy .nav-label {
+  font-size: 13px;
+  font-weight: 660;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.module-tile.active .module-tile-copy .nav-label {
+  color: var(--green);
+}
+
+.module-tile-desc {
+  font-size: 11px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .module-menu-group-grid {
+    grid-template-columns: 1fr;
+  }
+  .filter-bar-left {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .quick-filter-pills {
+    flex-wrap: wrap;
+  }
+  .active-filters-strip {
+    padding: 8px 12px;
+  }
+  .clear-filters-btn {
+    margin-left: 0;
+  }
+}
+
+@media print {
+  .cmd-palette,
+  .shortcuts-modal,
+  .nav-back-btn,
+  .sidebar-toggle-btn,
+  .cmd-trigger-kbd,
+  .settings-nav-pills,
+  .active-filters-strip,
+  .quick-filter-pills,
+  .drill-arrow {
+    display: none !important;
+  }
+  .workspace-shell .table-scroll {
+    max-height: none;
+    overflow: visible;
+  }
+}

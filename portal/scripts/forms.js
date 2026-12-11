@@ -177,10 +177,15 @@
     }
 
     /* ── EVENT DELEGATION & COMPONENT CONTROLLERS ── */
-    const closeAllRowMenus = () => {
+    const closeAllRowMenus = (restoreFocus = false) => {
       document.querySelectorAll(".row-menu.open").forEach(m => {
         m.classList.remove("open");
         m.style.left = ""; m.style.top = ""; m.style.right = ""; m.style.bottom = "";
+        const trigger = m.previousElementSibling;
+        if (trigger && trigger.classList.contains("row-kebab")) {
+          trigger.setAttribute("aria-expanded", "false");
+          if (restoreFocus === true) trigger.focus({ preventScroll: true });
+        }
       });
     };
 
@@ -215,11 +220,31 @@
         setView(actionStr.slice(5), true);
         return;
       }
-      if (actionStr === "cmd:theme") {
+      if (actionStr === "add:expense") {
+        openForm("transactions", null, { type: "expense" });
+      } else if (actionStr === "add:income") {
+        openForm("transactions", null, { type: "income" });
+      } else if (actionStr === "add:salary") {
+        openForm("salary");
+      } else if (actionStr === "add:investments") {
+        openForm("investments");
+      } else if (actionStr === "add:goals") {
+        openForm("goals");
+      } else if (actionStr === "cmd:theme") {
         q("themeToggleBtn")?.click();
         render();
       } else if (actionStr === "cmd:privacy") {
         if (typeof togglePrivacyMode === "function") togglePrivacyMode();
+      } else if (actionStr === "cmd:undo") {
+        if (typeof undo === "function") undo();
+      } else if (actionStr === "cmd:sidebar") {
+        if (typeof toggleSidebarCompact === "function") toggleSidebarCompact();
+      } else if (actionStr === "cmd:shortcuts") {
+        if (typeof openShortcutsModal === "function") openShortcutsModal();
+      } else if (actionStr === "cmd:syncNow") {
+        window.financeNativeBridge?.syncNow?.();
+      } else if (actionStr === "cmd:safetyVault") {
+        window.financeNativeBridge?.openSafetyCenter?.();
       } else if (actionStr === "cmd:cloneSalary") {
         setView("salary");
         quickAddLastMonthSalary();
@@ -339,14 +364,56 @@
         };
       });
 
-      document.querySelectorAll(".row-kebab").forEach(btn => btn.onclick = (e) => {
-        e.stopPropagation();
+      document.querySelectorAll(".row-kebab").forEach(btn => {
+        const openThisMenu = (focusFirst = false) => {
+          const menu = btn.nextElementSibling;
+          const willOpen = !menu.classList.contains("open");
+          closeAllRowMenus();
+          if (willOpen) {
+            menu.classList.add("open");
+            btn.setAttribute("aria-expanded", "true");
+            placeRowMenu(menu, btn);
+            if (focusFirst) {
+              const firstItem = menu.querySelector("button[role='menuitem'], button");
+              firstItem?.focus({ preventScroll: true });
+            }
+          }
+        };
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          openThisMenu(false);
+        };
+        btn.onkeydown = (e) => {
+          if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            e.stopPropagation();
+            openThisMenu(true);
+          }
+        };
         const menu = btn.nextElementSibling;
-        const willOpen = !menu.classList.contains("open");
-        closeAllRowMenus();
-        if (willOpen) {
-          menu.classList.add("open");
-          placeRowMenu(menu, btn);
+        if (menu) {
+          menu.onkeydown = (e) => {
+            const items = [...menu.querySelectorAll("button[role='menuitem'], button")];
+            if (!items.length) return;
+            const cur = items.indexOf(document.activeElement);
+            if (e.key === "ArrowDown") {
+              e.preventDefault();
+              items[(cur + 1) % items.length].focus({ preventScroll: true });
+            } else if (e.key === "ArrowUp") {
+              e.preventDefault();
+              items[(cur - 1 + items.length) % items.length].focus({ preventScroll: true });
+            } else if (e.key === "Home") {
+              e.preventDefault();
+              items[0].focus({ preventScroll: true });
+            } else if (e.key === "End") {
+              e.preventDefault();
+              items[items.length - 1].focus({ preventScroll: true });
+            } else if (e.key === "Escape") {
+              e.preventDefault();
+              e.stopPropagation();
+              closeAllRowMenus(true);
+            }
+          };
         }
       });
 
@@ -675,6 +742,90 @@
         renderNav();
         render();
       };
+
+      // Cross-module interactive drill-downs (Overview KPIs, bars, Reports ledger cards, etc.)
+      document.querySelectorAll("[data-drill]").forEach(el => {
+        const runDrill = (e) => {
+          if (e.target.closest(".row-menu-wrap, a, input, select")) return;
+          try {
+            const payload = JSON.parse(el.dataset.drill);
+            if (typeof navigateWithContext === "function") navigateWithContext(payload);
+            else if (payload.view) setView(payload.view, true);
+          } catch (err) { console.error(err); }
+        };
+        el.onclick = runDrill;
+        if (el.tagName !== "BUTTON") {
+          el.onkeydown = (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              runDrill(e);
+            }
+          };
+        }
+      });
+
+      // Settings section jump pills (view-only)
+      document.querySelectorAll("[data-settings-sec]").forEach(btn => {
+        btn.onclick = () => {
+          state.settings.settingsSection = btn.dataset.settingsSec || "all";
+          persistViewOnly();
+          render();
+          q("view").scrollTop = 0;
+        };
+      });
+
+      // Quick transaction type & period preset pills (view-only)
+      document.querySelectorAll("[data-quick-txtype]").forEach(btn => {
+        btn.onclick = () => {
+          const nextType = btn.dataset.quickTxtype || "";
+          state.settings.transactionTypeFilter = nextType;
+          const validCats = categoriesForTypeFilter(nextType);
+          const cur = state.settings.transactionCategoryFilter || "";
+          if (cur && !validCats.includes(cur)) state.settings.transactionCategoryFilter = "";
+          _txRenderLimit = 120;
+          persistViewOnly();
+          render();
+        };
+      });
+      document.querySelectorAll("[data-quick-txperiod]").forEach(btn => {
+        btn.onclick = () => {
+          state.settings.transactionPeriodFilter = btn.dataset.quickTxperiod || "current";
+          _txRenderLimit = 120;
+          bumpStateRev();
+          persistViewOnly();
+          renderNav();
+          render();
+        };
+      });
+
+      // Active-filter removable chips & 1-click reset (view-only)
+      document.querySelectorAll("[data-clear-txfilter]").forEach(btn => {
+        btn.onclick = () => {
+          const key = btn.dataset.clearTxfilter;
+          if (key === "type") state.settings.transactionTypeFilter = "";
+          if (key === "category") state.settings.transactionCategoryFilter = "";
+          if (key === "period") {
+            state.settings.transactionPeriodFilter = "current";
+            bumpStateRev();
+          }
+          _txRenderLimit = 120;
+          persistViewOnly();
+          renderNav();
+          render();
+        };
+      });
+      if (q("clearAllTxFiltersBtn")) {
+        q("clearAllTxFiltersBtn").onclick = () => {
+          state.settings.transactionTypeFilter = "";
+          state.settings.transactionCategoryFilter = "";
+          state.settings.transactionPeriodFilter = "current";
+          _txRenderLimit = 120;
+          bumpStateRev();
+          persistViewOnly();
+          renderNav();
+          render();
+        };
+      }
     }
 
     function bindSalaryFormEvents() {
@@ -1821,10 +1972,14 @@
       clone.removeAttribute("data-finance-sync-status");
       clone.removeAttribute("data-finance-native-host");
       clone.removeAttribute("data-privacy");
+      clone.removeAttribute("data-sidebar");
       clone.querySelector('.app')?.removeAttribute('inert');
       clone.querySelector('#mobileNav')?.removeAttribute('inert');
       clone.querySelector('#moduleMenu')?.removeAttribute('open');
+      clone.querySelector('#cmdPalette')?.removeAttribute('open');
+      clone.querySelector('#shortcutsModal')?.removeAttribute('open');
       clone.querySelector('#appModal')?.removeAttribute('open');
+      clone.querySelector('#navBackBtn')?.setAttribute('hidden', '');
       clone.querySelector('#workspaceActions')?.removeAttribute('open');
       clone.querySelector('#taxYearMenu')?.classList.remove('open');
       clone.querySelector('#periodBadge')?.setAttribute('aria-expanded', 'false');

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
   <title>Finance OS — Personal workspace</title>
   <script id="embeddedState" type="application/json">{{SEED_STATE}}</script>
-  <script>try { if (localStorage.getItem("financeOS_theme") === "dark") document.documentElement.setAttribute("data-theme", "dark"); if (localStorage.getItem("financeOS_privacy") === "1") document.documentElement.setAttribute("data-privacy", "1"); } catch (_) {}</script>
+  <script>try { if (localStorage.getItem("financeOS_theme") === "dark") document.documentElement.setAttribute("data-theme", "dark"); if (localStorage.getItem("financeOS_privacy") === "1") document.documentElement.setAttribute("data-privacy", "1"); if (localStorage.getItem("financeOS_sidebar") === "compact") document.documentElement.setAttribute("data-sidebar", "compact"); } catch (_) {}</script>
   <style>
 {{STYLES}}
   </style>
@@ -16,7 +16,10 @@
     <aside class="sidebar">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">৳</div>
-        <div><strong>Finance OS</strong><span id="brandSubtitle">Personal workspace</span></div>
+        <div class="brand-copy"><strong>Finance OS</strong><span id="brandSubtitle">Personal workspace</span></div>
+        <button id="sidebarToggleBtn" type="button" class="sidebar-toggle-btn" title="Collapse sidebar ([)" aria-label="Collapse sidebar" aria-pressed="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+        </button>
       </div>
       <nav id="nav" class="nav" aria-label="Workspace"></nav>
       <div class="sidebar-footer">
@@ -28,19 +31,25 @@
           <button id="nativeSafetyBtn" type="button" class="safety-btn" title="Open local Safety &amp; Restore vault">Safety vault</button>
         </div>
         <span class="workspace-label">YOUR FINANCIAL WORKSPACE</span>
-        <p id="sidebarFooterNote">A clearer view of your money. Press <kbd>Ctrl+K</kbd> for quick actions.</p>
+        <p id="sidebarFooterNote">A clearer view of your money. Press <button type="button" id="sidebarCmdHint" class="kbd-trigger" title="Open command palette"><kbd>Ctrl+K</kbd></button> or <button type="button" id="sidebarHelpHint" class="kbd-trigger" title="View keyboard shortcuts"><kbd>?</kbd></button>.</p>
       </div>
     </aside>
     <main>
       <header class="topbar">
-        <div class="page-heading"><div class="title"><h1 id="viewTitle">Overview</h1><p id="viewSubtitle">Your finances, at a glance</p></div></div>
+        <div class="page-heading">
+          <button id="navBackBtn" type="button" class="icon nav-back-btn" title="Back (Alt+←)" aria-label="Go back" hidden>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-7-7 7 7 7"/></svg>
+          </button>
+          <div class="title"><h1 id="viewTitle">Overview</h1><p id="viewSubtitle">Your finances, at a glance</p></div>
+        </div>
         <div id="periodBadgeWrap">
           <button id="periodBadge" type="button" aria-haspopup="menu" aria-expanded="false" title="Change assessment year"><span id="periodBadgeLabel">Assessment year</span><span aria-hidden="true">⌄</span></button>
           <div id="taxYearMenu" class="tax-year-menu" role="menu" aria-label="Assessment year"></div>
         </div>
         <div class="toolbar">
           <div class="search-wrap">
-            <input id="globalSearch" class="search" type="search" aria-label="Search or run command" placeholder="Search or type + 500 lunch (Ctrl+K)…" autocomplete="off">
+            <input id="globalSearch" class="search" type="search" aria-label="Search or quick-log" placeholder="Search or + 500 lunch…" autocomplete="off">
+            <button id="cmdPaletteTrigger" class="cmd-trigger-kbd" type="button" title="Open Command Palette (Ctrl+K)" aria-label="Open Command Palette">Ctrl+K</button>
             <button id="clearSearch" class="clear-search" type="button" aria-label="Clear search" title="Clear search">×</button>
           </div>
           <button id="addBtn" class="primary">+ Add record</button>
@@ -54,6 +63,7 @@
               <button id="menuSafetyVaultBtn" class="native-only-item" hidden>Safety &amp; restore vault</button>
               <button id="savePortableBtn" title="Download a standalone HTML backup">Export portable HTML</button>
               <button id="overwriteFileBtn" class="browser-only-item" title="Save to a linked HTML file">Link / save file</button>
+              <button id="menuShortcutsBtn" type="button" title="View keyboard shortcuts (?)">Keyboard shortcuts (?)</button>
               <button id="lockNowBtn" hidden>Lock workspace</button>
               <button id="settingsBtn">Settings</button>
             </div>
@@ -65,8 +75,46 @@
   </div>
   <nav id="mobileNav" class="mobile-nav" aria-label="Quick navigation"></nav>
   <dialog id="moduleMenu" class="module-menu" aria-labelledby="moduleMenuTitle">
-    <div class="module-menu-head"><div><span class="workspace-label">WORKSPACE</span><h2 id="moduleMenuTitle" class="module-menu-title">All modules</h2></div><button id="closeModuleMenu" class="icon" aria-label="Close navigation">×</button></div>
+    <div class="module-menu-head">
+      <div><span class="workspace-label">WORKSPACE</span><h2 id="moduleMenuTitle" class="module-menu-title">All modules</h2></div>
+      <div class="module-menu-head-actions">
+        <button id="moduleMenuCmdBtn" type="button" class="secondary module-menu-cmd-btn" title="Open Command Palette">Commands</button>
+        <button id="closeModuleMenu" class="icon" aria-label="Close navigation">×</button>
+      </div>
+    </div>
     <nav id="moduleMenuItems" class="module-menu-grid" aria-label="All modules"></nav>
+  </dialog>
+  <dialog id="cmdPalette" class="cmd-palette" aria-labelledby="cmdPaletteLabel">
+    <div class="cmd-palette-card">
+      <div class="cmd-palette-input-wrap">
+        <span class="cmd-palette-search-icon" aria-hidden="true">⌕</span>
+        <label id="cmdPaletteLabel" for="cmdPaletteInput" class="sr-only">Command palette</label>
+        <input id="cmdPaletteInput" class="cmd-palette-input" type="text" placeholder="Jump to module, run action, or quick-log (+ 500 lunch)…" autocomplete="off" spellcheck="false">
+        <button id="cmdPaletteClose" type="button" class="icon cmd-palette-esc" aria-label="Close command palette">Esc</button>
+      </div>
+      <div id="cmdPaletteList" class="cmd-palette-list" role="listbox" aria-label="Commands and results"></div>
+      <div class="cmd-palette-footer">
+        <span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
+        <span><kbd>↵</kbd> Execute</span>
+        <span><kbd>Esc</kbd> Close</span>
+        <span class="cmd-palette-footer-right"><kbd>?</kbd> Shortcuts</span>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="shortcutsModal" class="app-modal shortcuts-modal" aria-labelledby="shortcutsModalTitle">
+    <div class="app-modal-card">
+      <div class="app-modal-head">
+        <div>
+          <span class="workspace-label" style="color:var(--green);margin-bottom:2px;">KEYBOARD NAVIGATION</span>
+          <h2 id="shortcutsModalTitle">Keyboard shortcuts</h2>
+        </div>
+        <button type="button" id="shortcutsModalClose" class="icon" aria-label="Close shortcuts guide">×</button>
+      </div>
+      <div id="shortcutsModalBody" class="app-modal-body shortcuts-body"></div>
+      <div class="app-modal-actions">
+        <button type="button" id="shortcutsModalDone" class="primary">Got it</button>
+      </div>
+    </div>
   </dialog>
   <dialog id="appModal" class="app-modal" aria-labelledby="appModalTitle">
     <form id="appModalForm" method="dialog" class="app-modal-card">

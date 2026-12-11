@@ -134,7 +134,13 @@
           { title: "Toggle Privacy Blur (Ctrl+B)", sub: "Mask or reveal all BDT amounts", action: "cmd:privacy" },
           { title: "Quick Clone Last Month Salary", sub: "Generate next month's salary record", action: "cmd:cloneSalary" },
           { title: "Export Portable HTML", sub: "Save standalone backup file", action: "cmd:exportHtml" },
-          { title: "Export JSON Backup", sub: "Save raw JSON state", action: "cmd:exportJson" }
+          { title: "Export JSON Backup", sub: "Save raw JSON state", action: "cmd:exportJson" },
+          { title: "Add Expense", sub: "Open new expense form", action: "add:expense" },
+          { title: "Add Income", sub: "Open new income form", action: "add:income" },
+          { title: "Add Salary Record", sub: "Record monthly payslip", action: "add:salary" },
+          { title: "Undo Last Change (Ctrl+Z)", sub: "Revert the most recent edit", action: "cmd:undo" },
+          { title: "Toggle Compact Sidebar ([)", sub: "Collapse or expand desktop sidebar", action: "cmd:sidebar" },
+          { title: "Keyboard Shortcuts Guide (?)", sub: "Show all keyboard shortcuts", action: "cmd:shortcuts" }
         ];
         return {
           kind: "commands",
@@ -357,11 +363,11 @@
         for (const [key, attrName] of map) {
           if (a[key] !== undefined) { attr = `${attrName}="${a[key]}"`; break; }
         }
-        return `<button type="button" ${attr} class="${a.danger ? "danger" : ""}">${a.label}</button>`;
+        return `<button type="button" role="menuitem" ${attr} class="${a.danger ? "danger" : ""}">${a.label}</button>`;
       }).join("");
       return `<div class="row-menu-wrap">
-        <button class="row-kebab" type="button" aria-label="Row actions">⋯</button>
-        <div class="row-menu">${items}</div>
+        <button class="row-kebab" type="button" aria-label="Row actions" aria-haspopup="menu" aria-expanded="false">⋯</button>
+        <div class="row-menu" role="menu">${items}</div>
       </div>`;
     }
 

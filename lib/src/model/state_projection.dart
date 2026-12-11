@@ -31,6 +31,7 @@ const _localSettingKeys = <String>{
   'expenseSort',
   'expenseCategoryFilter',
   'budgetMonth',
+  'settingsSection',
 };
 
 const _localTopLevelKeys = <String>{'taxSeg'};

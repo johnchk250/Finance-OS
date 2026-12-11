@@ -120,11 +120,11 @@
           <div class="panel-head"><h2>Snapshot ledger</h2></div>
           <div class="panel-body">
             <div class="ledger-list">
-              <div class="ledger-card">
+              <div class="ledger-card drill-card" role="button" tabindex="0" data-drill='{"view":"assets"}'>
                 <div class="ledger-header">
                   <div class="ledger-title-wrap">
                     <span class="status-dot positive"></span>
-                    <h3>Assets</h3>
+                    <h3>Assets <span class="drill-arrow" aria-hidden="true">↗</span></h3>
                   </div>
                   <span class="ledger-count">${assetRecords} records</span>
                 </div>
@@ -134,11 +134,11 @@
                 </div>
               </div>
 
-              <div class="ledger-card">
+              <div class="ledger-card drill-card" role="button" tabindex="0" data-drill='{"view":"liabilities"}'>
                 <div class="ledger-header">
                   <div class="ledger-title-wrap">
                     <span class="status-dot ${d.liabilities > 0 ? 'negative' : 'positive'}"></span>
-                    <h3>Liabilities</h3>
+                    <h3>Liabilities <span class="drill-arrow" aria-hidden="true">↗</span></h3>
                   </div>
                   <span class="ledger-count">${liabilityRecords} records</span>
                 </div>
@@ -148,11 +148,11 @@
                 </div>
               </div>
 
-              <div class="ledger-card">
+              <div class="ledger-card drill-card" role="button" tabindex="0" data-drill='{"view":"tax","taxSeg":"summary"}'>
                 <div class="ledger-header">
                   <div class="ledger-title-wrap">
                     <span class="status-dot neutral"></span>
-                    <h3>Tax Liability</h3>
+                    <h3>Tax Liability <span class="drill-arrow" aria-hidden="true">↗</span></h3>
                   </div>
                   <span class="ledger-count">${taxRecords} payments</span>
                 </div>
@@ -162,11 +162,11 @@
                 </div>
               </div>
 
-              <div class="ledger-card">
+              <div class="ledger-card drill-card" role="button" tabindex="0" data-drill='{"view":"planning","planTab":"goals"}'>
                 <div class="ledger-header">
                   <div class="ledger-title-wrap">
                     <span class="status-dot planning"></span>
-                    <h3>Planning</h3>
+                    <h3>Planning <span class="drill-arrow" aria-hidden="true">↗</span></h3>
                   </div>
                   <span class="ledger-count">${planningRecords} goals</span>
                 </div>
@@ -197,7 +197,7 @@
       const hasPin = Boolean(typeof getWorkspacePin === "function" && getWorkspacePin());
       const isPriv = isPrivacyMode();
       return `
-        <div class="set-group">
+        <div class="set-group" id="settings-sec-general">
           <div class="set-head"><div class="set-ic">⚙</div><div><div class="set-title">General &amp; Privacy</div><div class="set-sub">Profile, PIN lock, privacy blur, modules &amp; tax year</div></div></div>
           <div class="set-body">
             <div class="grid" style="grid-template-columns:1fr 1fr; gap:14px;">
@@ -245,7 +245,7 @@
     function settingsBackupGroup() {
       const isNative = typeof window !== "undefined" && Boolean(window.flutter_inappwebview);
       return `
-        <div class="set-group">
+        <div class="set-group" id="settings-sec-backup">
           <div class="set-head"><div class="set-ic">💾</div><div><div class="set-title">Sync, Safety Vault &amp; Backups</div><div class="set-sub">Conduit folder sync, local safety restore points, and portable exports</div></div></div>
           <div class="set-body">
             ${isNative ? `
@@ -281,7 +281,7 @@
 
     function settingsListsGroup(cats, accs) {
       return `
-        <div class="set-group">
+        <div class="set-group" id="settings-sec-lists">
           <div class="set-head"><div class="set-ic">📋</div><div><div class="set-title">Reference Lists</div><div class="set-sub">Categories &amp; accounts used across every module</div></div></div>
           <div class="set-body">
             <div class="set-row-2">
@@ -315,7 +315,7 @@
 
     function settingsTaxGroup(slabs, stdDed, rpx, template) {
       return `
-        <div class="set-group">
+        <div class="set-group" id="settings-sec-tax">
           <div class="set-head"><div class="set-ic">📐</div><div><div class="set-title">Tax &amp; Salary Rules</div><div class="set-sub">Year-specific legislation — saved for the selected tax year only</div></div></div>
           <div class="set-body">
             <div class="set-row-2">
@@ -394,11 +394,22 @@
       const stdDed = taxRules.standardDeduction || { fraction: 0.3333, cap: 500000 };
       const rpx = taxRules.rebateParams || { rate: 0.15, investmentCapPercent: 0.20, maxCapAbsolute: 10000000 };
       const template = state?.settings?.salaryTemplate || { hra: {}, conveyance: {}, medical: {}, pfEmployee: {}, pfEmployer: {}, otherComponents: [] };
+      const activeSec = state?.settings?.settingsSection || "all";
+      const tabs = [
+        { id: "all", label: "All sections" },
+        { id: "general", label: "General & Privacy" },
+        { id: "backup", label: "Sync & Backups" },
+        { id: "lists", label: "Reference Lists" },
+        { id: "tax", label: "Tax & Salary Rules" }
+      ];
       return `
+        <div id="settingsSectionNav" class="hub-subnav settings-nav-pills" role="tablist" aria-label="Settings sections">
+          ${tabs.map(t => `<button type="button" class="hub-tab ${activeSec === t.id ? "active" : ""}" role="tab" aria-selected="${activeSec === t.id ? "true" : "false"}" data-settings-sec="${t.id}">${t.label}</button>`).join("")}
+        </div>
         <div class="set-stack">
-          ${settingsGeneralGroup()}
-          ${settingsBackupGroup()}
-          ${settingsListsGroup(cats, accs)}
-          ${settingsTaxGroup(slabs, stdDed, rpx, template)}
+          ${activeSec === "all" || activeSec === "general" ? settingsGeneralGroup() : ""}
+          ${activeSec === "all" || activeSec === "backup" ? settingsBackupGroup() : ""}
+          ${activeSec === "all" || activeSec === "lists" ? settingsListsGroup(cats, accs) : ""}
+          ${activeSec === "all" || activeSec === "tax" ? settingsTaxGroup(slabs, stdDed, rpx, template) : ""}
         </div>`;
     }
